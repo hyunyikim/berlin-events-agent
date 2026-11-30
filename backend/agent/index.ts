@@ -1,5 +1,6 @@
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import { LangfuseSpanProcessor } from "@langfuse/otel";
+import { startActiveObservation } from "@langfuse/tracing";
 
 import { runAgent } from "./agent.js";
 import {
@@ -11,6 +12,7 @@ import {
   timer,
 } from "./logger.js";
 import { saveRun } from "./runs.js";
+import { verifyEvents } from "./verifyEvents.js";
 
 const ONE_DAY = 1000 * 60 * 60 * 24;
 const ONE_WEEK = ONE_DAY * 7;
@@ -37,26 +39,38 @@ const ONE_WEEK = ONE_DAY * 7;
       { timeZone: "Europe/Berlin" },
     );
 
-    const result = await runAgent({
-      from,
-      to,
-    });
-    console.log("result", result);
+    // TODO: test
+    // const from = "2026-11-30";
+    // const to = "2026-12-06";
 
+    const events = await startActiveObservation(
+      "berlin-events-run",
+      async (span) => {
+        span.update({ input: { from, to } });
+
+        // Step 1: the agent finds events.
+        const foundEvents = await runAgent({ from, to });
+        // Step 2: code checks every event (link, dates) with one search each.
+        const verifiedEvents = await verifyEvents(foundEvents, { from, to });
+
+        span.update({ output: { events: verifiedEvents.length } });
+        return verifiedEvents;
+      },
+    );
+    console.log("result", events);
+
+    // Step 3: save to runs/.
     const runFile = saveRun({
       runName,
       from,
       to,
       createdAt: new Date().toISOString(),
-      events: result,
+      events,
     });
-    log("run_saved", { path: runFile, events: result.length });
+    log("run_saved", { path: runFile, events: events.length });
     log("log_file", { path: getLogFile() });
   } catch (e) {
-    // The agent logs the details right before it throws; this line is the
-    // one-line "the run failed, and here is why" at the very end.
     log("run_failed", { error: errorMessage(e), tookMs: elapsed() });
-    // The stack trace goes to the log file (and to the console in debug mode).
     debug("run_failed_stack", e instanceof Error ? e.stack : String(e));
     log("log_file", { path: getLogFile() });
     process.exitCode = 1;

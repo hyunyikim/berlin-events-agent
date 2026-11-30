@@ -6,25 +6,13 @@ import {
   toolStrategy,
   ToolMessage,
 } from "langchain";
-import { ChatOpenRouter } from "@langchain/openrouter";
-import { CallbackHandler } from "@langfuse/langchain";
 
 import { webSearchTool, EventFormatSchema } from "./tools.js";
 import { EventList } from "./types.js";
 import { debug, errorMessage, log, timer } from "./logger.js";
 import { buildSystemPrompt } from "./prompt.js";
-
-const MAX_TURNS = 10;
-const WEB_SEARCH_TOOL_CALL_LIMIT = 3;
-const MODEL = "deepseek/deepseek-v4.1-flash-1017";
-
-const model = new ChatOpenRouter({
-  model: MODEL,
-  apiKey: process.env.OPENROUTER_API_KEY,
-  maxTokens: 16000,
-});
-
-const langfuseHandler = new CallbackHandler();
+import { MAX_TURNS, MODEL, WEB_SEARCH_TOOL_CALL_LIMIT } from "./constants.js";
+import { langfuseHandler, model } from "./model.js";
 
 function createLoggingMiddleware() {
   let turn = 0;

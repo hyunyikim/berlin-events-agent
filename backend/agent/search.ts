@@ -6,25 +6,43 @@ if (!TAVILY_API_KEY) {
   throw Error("TAVILY_API_KEY is not set.");
 }
 
+const TAVILY_MAX_RESULTS = 5;
+
+// City portals that list many Berlin events. Good for discovering events,
+// but bad for verifying one event: there we want the organizer's own page.
+const BERLIN_PORTAL_DOMAINS = ["visitberlin.de", "berlin.de"];
+
 const tavilyClient = tavily({ apiKey: TAVILY_API_KEY });
 
-export async function webSearch(query: string): Promise<string> {
+export async function webSearch({
+  query,
+  maxResults = TAVILY_MAX_RESULTS,
+  preferBerlinPortals = true,
+}: {
+  query: string;
+  maxResults?: number;
+  preferBerlinPortals?: boolean;
+}): Promise<string> {
   const elapsed = timer();
 
   let response;
   try {
     response = await tavilyClient.search(query, {
-      maxResults: 5,
+      maxResults,
       // chunksPerSource: 1,
       // searchDepth: "advanced",
       // includeRawContent: "markdown",
-      includeDomains: ["visitberlin.de", "berlin.de"],
-      includeDomainsMode: "prefer",
+      ...(preferBerlinPortals
+        ? {
+            includeDomains: BERLIN_PORTAL_DOMAINS,
+            includeDomainsMode: "prefer" as const,
+          }
+        : {}),
       // excludeDomains: ["eventbrite.com", "eventcartel.com", "ticketmaster.de"],
     });
   } catch (e) {
     log("search_error", { query, error: errorMessage(e), tookMs: elapsed() });
-    throw e; // the caller (agent.ts) turns this into a message for the model
+    throw e;
   }
 
   const searchResultArray = response.results.map((item) => ({
