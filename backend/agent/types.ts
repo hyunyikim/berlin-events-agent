@@ -3,38 +3,33 @@ import * as z from "zod";
 export const EVENT_TIMEZONE = "Europe/Berlin";
 
 export const EVENT_CATEGORIES = [
-  // Exhibitions
-  "Architecture & Design",
-  "History & Archaeology",
-  "Film, Theatre, Literature & Music",
-  "Photography",
-  "Art",
-  "Science & Technology",
-  // Education
-  "Lectures & Readings",
-  "Excursions",
-  "Panel Discussion",
-  "Workshop",
-  "Family",
-  // Festivals & Markets
-  "Festival",
-  "Market",
-  "Street Festival / Folk Festival",
-  "Christmas & Winter Markets",
-  // Concerts
-  "Classical Music",
-  "Blues & Jazz",
-  "Pop, Electro & Rock",
-  // Groups without sub-types
-  "Films",
-  "Events for Foodies",
+  // Nightlife & Music
+  "Techno & Club",
+  "Live Music", // indie, jazz, classical, pop/rock concerts
+  "Bars & Late-night",
+  // Arts & Culture
+  "Museums & Exhibitions",
+  "Galleries",
+  "Theater & Performance", // incl. opera, dance, performance art
+  "Film Screenings",
   "Cabaret & Comedy",
-  "Trade Fair & Congress",
-  "Nightlife",
-  "Opera & Dance",
-  "Theatre",
-  "Sports",
+  // Outdoor & Seasonal
+  "Flea Markets",
+  "Christmas Markets",
+  "Street & Kiez Festivals",
+  "Beer Gardens & Outdoor",
+  // Food & Drink
+  "Food Markets & Pop-ups",
+  "Tastings", // wine / beer tastings
+  // Community & Niche
+  "LGBTQ+",
+  "Workshops & Maker Events",
+  "Talks & Readings", // lectures, readings, panel discussions
   "Guided Tours",
+  "Family",
+  "Sports",
+  "Politics & Activism",
+  // Fallback
   "Miscellaneous",
 ] as const;
 
@@ -45,7 +40,19 @@ export const EventSchema = z
         "Original event name as published. Do not translate it or add the venue or date.",
     }),
     description: z.string().meta({
-      description: "Short summary of the event in one or two sentences.",
+      description:
+        "Short summary of the event in one or two sentences, written in the same language as the source page (sourceLanguage). Do not translate it.",
+    }),
+    sourceLanguage: z
+      .string()
+      .regex(/^[a-z]{2}$/)
+      .meta({
+        description:
+          "Two-letter ISO 639-1 code of the language the source page is written in, e.g. 'de' or 'en'.",
+      }),
+    summaryEn: z.string().meta({
+      description:
+        "The same one- or two-sentence summary in English. If sourceLanguage is 'en', repeat the description.",
     }),
     source: z.url().meta({
       description:
@@ -53,11 +60,11 @@ export const EventSchema = z
     }),
     link: z.url().meta({
       description:
-        "URL of the event page, taken from the search results. Never invent a URL. Prefer the organizer's own page if it appears in the results; otherwise use the page where the event was found.",
+        "URL of this single event(the organizer's, venue's or ticket page), taken from the search results. Never invent a URL. Prefer the organizer's own page if it appears in the results; otherwise use the page where the event was found.",
     }),
     category: z.array(z.enum(EVENT_CATEGORIES)).min(1).meta({
       description:
-        "One or more categories, best fit first. Pick the most specific labels. The first six are exhibition types (e.g. 'Photography' means a photo exhibition, not a workshop). Use 'Miscellaneous' only if nothing else fits.",
+        "One or more categories, best fit first. Pick the most specific labels. Opera and dance go under 'Theater & Performance'; all concerts go under 'Live Music'. Combine labels when several fit (e.g. a queer club night: 'Techno & Club' and 'LGBTQ+'). Use 'Miscellaneous' only if nothing else fits.",
     }),
     venue: z.string().optional().meta({
       description:
@@ -65,7 +72,7 @@ export const EventSchema = z
     }),
     startDate: z.iso.date().optional().meta({
       description:
-        "Date the event starts, format YYYY-MM-DD, e.g. 2026-11-13. For an event that repeats on several dates, use the first date inside the searched date window and mention the other dates in the description. Omit if unknown; do not guess.",
+        "Date the event starts, format YYYY-MM-DD, e.g. 2026-11-13. For an ongoing event like an exhibition, this is its real opening day, not the first day of the searched date range. Omit if unknown; do not guess.",
     }),
     endDate: z.iso.date().optional().meta({
       description:

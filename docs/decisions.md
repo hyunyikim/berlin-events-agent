@@ -32,3 +32,28 @@ Adding more features would make `agent.ts` harder to manage.
 **Why:**
 
 - Langfuse is open source, so if traffic grows, I can self-host it on my own server.
+
+## 2026-11-25: Add a verify step and improve the prompt
+
+**Context:** I checked several runs by hand in a
+[Google Sheet](https://docs.google.com/spreadsheets/d/1yF1AGV2JnN2EXDrcthBz-uV0kgPvFCxmwHihrKMe2y8/edit?usp=sharing).
+Almost every event had errors:
+
+- `link` pointed to an aggregator page. The collector's searches are broad, so
+  Tavily mostly returns listing pages without event-specific links.
+- `startDate` was set to the first day of the search window, even when the
+  event had started earlier.
+
+**Decision:**
+
+- Add a **verify step** after the collector. It searches for each event's
+  official website with SerpAPI (Google results) and corrects wrong fields.
+- Clarify the prompt and the event type's field descriptions (e.g. `startDate`
+  is the real start date, even if it's before the search window).
+
+**Why:** A search for one specific event finds its official page much more
+often than a broad search, and Google results work better than Tavily's for
+this. Some errors came from unclear instructions, so the prompt fix was enough.
+
+**Result:** Correct events went from almost none to about 80%. It's a rough
+manual check, but it was a quick way to catch the first obvious bugs.
