@@ -11,8 +11,10 @@ import {
   startRun,
   timer,
 } from "./logger.js";
-import { saveRun } from "./runs.js";
+import { saveRun, type RunRecord } from "./runs.js";
 import { verifyEvents } from "./verifyEvents.js";
+import { evalRun, printEvalReport } from "../eval/ruleBasedEval.js";
+import { saveEvalReport } from "../eval/evalResults.js";
 
 const ONE_DAY = 1000 * 60 * 60 * 24;
 const ONE_WEEK = ONE_DAY * 7;
@@ -60,15 +62,26 @@ const ONE_WEEK = ONE_DAY * 7;
     console.log("result", events);
 
     // Step 3: save to runs/.
-    const runFile = saveRun({
+    const runRecord: RunRecord = {
       runName,
       from,
       to,
       createdAt: new Date().toISOString(),
       events,
-    });
+    };
+    const runFile = saveRun(runRecord);
     log("run_saved", { path: runFile, events: events.length });
     log("log_file", { path: getLogFile() });
+
+    // Step 4: rule-based evals.
+    try {
+      const report = await evalRun(runRecord);
+      printEvalReport(report);
+      const evalFile = saveEvalReport(report);
+      log("eval_saved", { path: evalFile, summaries: report.summaries });
+    } catch (e) {
+      log("eval_failed", { error: errorMessage(e) });
+    }
   } catch (e) {
     log("run_failed", { error: errorMessage(e), tookMs: elapsed() });
     debug("run_failed_stack", e instanceof Error ? e.stack : String(e));

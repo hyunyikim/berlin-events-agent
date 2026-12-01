@@ -72,7 +72,7 @@ export const EventSchema = z
     }),
     startDate: z.iso.date().optional().meta({
       description:
-        "Date the event starts, format YYYY-MM-DD, e.g. 2026-11-13. For an ongoing event like an exhibition, this is its real opening day, not the first day of the searched date range. Omit if unknown; do not guess.",
+        "Date the event starts, format YYYY-MM-DD, e.g. 2026-11-13. For an ongoing event like an exhibition, this is its real opening day, not the first day of the searched date range.",
     }),
     endDate: z.iso.date().optional().meta({
       description:

@@ -6,7 +6,8 @@
   "scripts": {
     "agent": "tsx --env-file=.env agent/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "eval": "tsx eval/cli.ts"
   },
   "keywords": [],
   "author": "",

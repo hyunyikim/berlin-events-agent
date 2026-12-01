@@ -57,3 +57,14 @@ this. Some errors came from unclear instructions, so the prompt fix was enough.
 
 **Result:** Correct events went from almost none to about 80%. It's a rough
 manual check, but it was a quick way to catch the first obvious bugs.
+
+## 2026-12-01: Add rule-based evaluation
+
+**Decision:** Add a rule-based eval (`pnpm run eval`) with two metrics:
+
+- `date_in_range` — the event overlaps the search window.
+- `link_works` — the event's link responds.
+
+**Why:** The events come from web search, so they change on every run and
+there's no fixed answer to compare against. Rules check what every valid event
+must have, whatever the search returns.
