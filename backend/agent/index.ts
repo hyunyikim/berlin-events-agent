@@ -15,6 +15,8 @@ import { saveRun, type RunRecord } from "./runs.js";
 import { verifyEvents } from "./verifyEvents.js";
 import { evalRun, printEvalReport } from "../eval/ruleBasedEval.js";
 import { saveEvalReport } from "../eval/evalResults.js";
+import { closeDb } from "../db/index.js";
+import { saveRunToDb } from "../db/runs.js";
 
 const ONE_DAY = 1000 * 60 * 60 * 24;
 const ONE_WEEK = ONE_DAY * 7;
@@ -71,6 +73,15 @@ const ONE_WEEK = ONE_DAY * 7;
     };
     const runFile = saveRun(runRecord);
     log("run_saved", { path: runFile, events: events.length });
+
+    // Also save to Postgres. The JSON file above is already written,
+    // so a DB error is logged but doesn't fail the run.
+    try {
+      await saveRunToDb(runRecord);
+      log("run_saved_db", { runName });
+    } catch (e) {
+      log("run_save_db_failed", { error: errorMessage(e) });
+    }
     log("log_file", { path: getLogFile() });
 
     // Step 4: rule-based evals.
@@ -88,6 +99,7 @@ const ONE_WEEK = ONE_DAY * 7;
     log("log_file", { path: getLogFile() });
     process.exitCode = 1;
   } finally {
+    await closeDb();
     await sdk.shutdown();
   }
 })();

@@ -6,3 +6,7 @@ export const db = drizzle({
     ssl: true,
   },
 });
+
+export async function closeDb(): Promise<void> {
+  await db.$client.end();
+}

@@ -70,7 +70,7 @@ export const EventSchema = z
       description:
         "Name of the venue (e.g. 'Berghain'), not a full address. Omit if unknown.",
     }),
-    startDate: z.iso.date().optional().meta({
+    startDate: z.iso.date().meta({
       description:
         "Date the event starts, format YYYY-MM-DD, e.g. 2026-11-13. For an ongoing event like an exhibition, this is its real opening day, not the first day of the searched date range.",
     }),

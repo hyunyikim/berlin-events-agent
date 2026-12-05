@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "abbdb22c-b65a-4060-a0aa-dc53b5ed37eb",
+  "prevIds": [
+    "44eea671-24a9-4b57-9a94-1e820399e202"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "events",
+        "start_date"
+      ],
+      "writes": [
+        "s|colprop|public.events.start_date.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.events",
+        "n|sch|public",
+        "n|col|public.events.start_date"
+      ],
+      "sqlHash": "803ca5445fe38bba"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"events\",\"start_date\"]",
+      "set": {
+        "notNull": true
+      }
+    }
+  ]
+}

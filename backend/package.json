@@ -11,7 +11,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "tsx --test \"**/*.test.ts\"",
     "eval": "tsx eval/cli.ts"
   },
   "keywords": [],

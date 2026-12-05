@@ -36,7 +36,7 @@ export const eventsTable = pgTable(
     link: text("link").notNull(), // the event's own page
     category: text("category", { enum: EVENT_CATEGORIES }).array().notNull(),
     venue: text("venue"),
-    startDate: date("start_date"),
+    startDate: date("start_date").notNull(),
     endDate: date("end_date"),
     startTime: time("start_time"), // Berlin local time
     endTime: time("end_time"), // earlier than start_time = ends next day
