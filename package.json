@@ -1,0 +1,18 @@
+{
+  "name": "berlin-events-agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "agent": "pnpm --filter @berlin/agent agent:dev",
+    "eval": "pnpm --filter @berlin/agent eval",
+    "db:generate": "pnpm --filter @berlin/db db:generate",
+    "db:migrate": "pnpm --filter @berlin/db db:migrate",
+    "db:studio": "pnpm --filter @berlin/db db:studio",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  },
+  "devDependencies": {
+    "@neon/config": "^1.14.16",
+    "@neon/env": "^2.1.19"
+  }
+}

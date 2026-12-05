@@ -1,0 +1,17 @@
+# private notes
+web-search-agent-guide.md
+review-step4.md
+decisions-old.md
+decision-making.md
+roadmap.md
+
+.env
+.neon
+node_modules/
+
+# agent output (apps/agent/logs, runs, eval-results)
+logs/
+runs/
+eval-results/
+
+.DS_Store

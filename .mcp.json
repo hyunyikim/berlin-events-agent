@@ -5,7 +5,7 @@
       "command": "pnpm",
       "args": [
         "--dir",
-        "backend",
+        "packages/db",
         "exec",
         "drizzle-kit",
         "mcp"

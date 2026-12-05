@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn one backend/runs/*.json file into rows for the eval Google Sheet.
+"""Turn one apps/agent/runs/*.json file into rows for the eval Google Sheet.
 
 Usage:
   build_rows.py <run.json> [--checkbox-cols N] [--out rows.json]

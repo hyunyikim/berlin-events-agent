@@ -1,11 +1,11 @@
 ---
 name: run-to-sheet
-description: Copy one Berlin events agent run (a backend/runs/*.json file) into the "berlin-events-agent-eval" Google Sheet as a new review tab, laid out like the existing run tabs (y/n dropdown, failure-category checkboxes, filter). Use this whenever the user wants to add, export, push, upload or copy a run, its events, or "this data" into the eval sheet / Google Sheet / spreadsheet for review, even if they don't say "tab" or name the file.
+description: Copy one Berlin events agent run (a apps/agent/runs/*.json file) into the "berlin-events-agent-eval" Google Sheet as a new review tab, laid out like the existing run tabs (y/n dropdown, failure-category checkboxes, filter). Use this whenever the user wants to add, export, push, upload or copy a run, its events, or "this data" into the eval sheet / Google Sheet / spreadsheet for review, even if they don't say "tab" or name the file.
 ---
 
 # Run → eval sheet
 
-Each agent run is saved as `backend/runs/<runName>.json`. The user reviews each run by hand in the eval sheet: one tab per run, one row per event. They mark each row y/n and tick failure categories, and the **Summary** tab compares the rounds. This skill adds a new run as a tab the user can review straight away.
+Each agent run is saved as `apps/agent/runs/<runName>.json`. The user reviews each run by hand in the eval sheet: one tab per run, one row per event. They mark each row y/n and tick failure categories, and the **Summary** tab compares the rounds. This skill adds a new run as a tab the user can review straight away.
 
 - Spreadsheet: `berlin-events-agent-eval`, id `1yF1AGV2JnN2EXDrcthBz-uV0kgPvFCxmwHihrKMe2y8`
 - Link to a tab: `https://docs.google.com/spreadsheets/d/1yF1AGV2JnN2EXDrcthBz-uV0kgPvFCxmwHihrKMe2y8/edit#gid=<sheetId>`
@@ -19,7 +19,7 @@ Load the `anthropic-skills:google-workspace` skill and the Sheets tools (`get_sp
 
 ### 1. Pick the run file
 
-Use the file the user names or has open. If they don't name one, use the newest file in `backend/runs/`: the names are timestamps, so the last one in alphabetical order is the newest. Say which file you picked.
+Use the file the user names or has open. If they don't name one, use the newest file in `apps/agent/runs/`: the names are timestamps, so the last one in alphabetical order is the newest. Say which file you picked.
 
 ### 2. Read the sheet
 
@@ -33,7 +33,7 @@ Expected header for columns A–M: `run, week (from → to), event title, start 
 ### 3. Build the rows
 
 ```bash
-python3 .claude/skills/run-to-sheet/scripts/build_rows.py backend/runs/<file>.json \
+python3 .claude/skills/run-to-sheet/scripts/build_rows.py apps/agent/runs/<file>.json \
   --checkbox-cols <number of header columns after M> --out <scratchpad>/rows.json
 ```
 

@@ -1,0 +1,30 @@
+{
+  "name": "@berlin/agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "agent": "tsx src/pipeline.ts",
+    "agent:dev": "tsx --env-file=../../.env src/pipeline.ts",
+    "typecheck": "tsc --noEmit",
+    "eval": "tsx src/eval/cli.ts"
+  },
+  "dependencies": {
+    "@berlin/db": "workspace:*",
+    "@berlin/shared": "workspace:*",
+    "@langchain/core": "^1.4.2",
+    "@langchain/openrouter": "^0.4.25",
+    "@langfuse/langchain": "^6.1.1",
+    "@langfuse/otel": "^6.1.1",
+    "@langfuse/tracing": "^6.1.1",
+    "@opentelemetry/sdk-node": "^0.223.2",
+    "@tavily/core": "^1.1.0",
+    "langchain": "^1.6.7",
+    "serpapi": "^2.2.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

@@ -68,3 +68,15 @@ manual check, but it was a quick way to catch the first obvious bugs.
 **Why:** The events come from web search, so they change on every run and
 there's no fixed answer to compare against. Rules check what every valid event
 must have, whatever the search returns.
+
+## 2026-12-05: Restructure backend into pnpm workspace
+
+**Context:** I plan to add a NestJS API that serves events from Postgres. Everything was in one `backend/` folder, and the folders depended on each other in the wrong direction: `db/` and `eval/` imported types from `agent/`. The agent and the API are also different kinds of programs. The agent runs for a few minutes and exits, while the API runs all the time.
+
+**Decision:** Split the code into a pnpm workspace:
+
+- `apps/agent`: the pipeline, in `agent/`, `verify/`, `search/`, `lib/` and `eval/` folders.
+- `packages/db`: Drizzle schema, migrations, client and run saving.
+- `packages/shared`: the `Event` and `RunRecord` types.
+
+Apps can import packages, but packages never import apps, and apps never import each other.
